@@ -1,4 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { adiGetir } from './ListeScreen';
 
 export default function DetayScreen({ route }) {
   const { kayit } = route.params;
@@ -6,7 +7,7 @@ export default function DetayScreen({ route }) {
   return (
     <View style={styles.container}>
       <Text>Detay ekranı</Text>
-      <Text>Gelen kayıt: {kayit.ad}</Text>
+     <Text>Gelen kayıt: {adiGetir(kayit)}</Text>
     </View>
   );
 }
