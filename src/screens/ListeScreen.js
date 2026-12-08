@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   View,
   Text,
+  TextInput,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
@@ -24,15 +25,27 @@ export function yiliGetir(kayit) {
 export default function ListeScreen({ navigation }) {
   const [liste, setListe] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
+  const [arama, setArama] = useState('');
 
   // Ekran açılınca veriyi API'den bir kez çek
   useEffect(() => {
     fetch(API_URL)
       .then((cevap) => cevap.json())
-      .then((veri) => setListe(veri.laureates))
+      .then((veri) => {
+        // Ödül yılına göre sırala (eskiden yeniye)
+        const sirali = [...veri.laureates].sort(
+          (a, b) => Number(yiliGetir(a)) - Number(yiliGetir(b))
+        );
+        setListe(sirali);
+      })
       .catch((hata) => console.log('Hata:', hata))
       .finally(() => setYukleniyor(false));
   }, []);
+
+  // Arama: büyük/küçük harfe duyarsız
+  const filtreliListe = liste.filter((kayit) =>
+    adiGetir(kayit).toLowerCase().includes(arama.toLowerCase())
+  );
 
   if (yukleniyor) {
     return (
@@ -44,24 +57,41 @@ export default function ListeScreen({ navigation }) {
   }
 
   return (
-    <FlatList
-      data={liste}
-      keyExtractor={(item) => String(item.id)}
-      renderItem={({ item }) => (
-        <TouchableOpacity
-          style={styles.satir}
-          onPress={() => navigation.navigate('Detay', { kayit: item })}
-        >
-          <Text style={styles.ad}>{adiGetir(item)}</Text>
-          <Text style={styles.yil}>{yiliGetir(item)}</Text>
-        </TouchableOpacity>
-      )}
-    />
+    <View style={styles.kapsayici}>
+      <TextInput
+        style={styles.arama}
+        placeholder="İsimle ara…"
+        value={arama}
+        onChangeText={setArama}
+      />
+      <FlatList
+        data={filtreliListe}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={styles.satir}
+            onPress={() => navigation.navigate('Detay', { kayit: item })}
+          >
+            <Text style={styles.ad}>{adiGetir(item)}</Text>
+            <Text style={styles.yil}>{yiliGetir(item)}</Text>
+          </TouchableOpacity>
+        )}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  kapsayici: { flex: 1 },
   merkez: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  arama: {
+    margin: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    backgroundColor: '#fff',
+  },
   satir: {
     flexDirection: 'row',
     justifyContent: 'space-between',
