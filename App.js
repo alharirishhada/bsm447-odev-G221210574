@@ -2,6 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { KayitlarProvider } from './src/context/KayitlarContext';
 
 import ListeScreen from './src/screens/ListeScreen';
 import DetayScreen from './src/screens/DetayScreen';
@@ -40,15 +41,17 @@ function Sekmeler() {
 // Stack: sekmelerin üstünde Detay ekranı açılır
 export default function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator>
-        <Stack.Screen
-          name="Sekmeler"
-          component={Sekmeler}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="Detay" component={DetayScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <KayitlarProvider>
+      <NavigationContainer>
+        <Stack.Navigator>
+          <Stack.Screen
+            name="Sekmeler"
+            component={Sekmeler}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen name="Detay" component={DetayScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </KayitlarProvider>
   );
 }

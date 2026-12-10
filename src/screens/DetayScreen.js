@@ -1,5 +1,6 @@
 import { View, Text, ScrollView, Button, Linking, StyleSheet } from 'react-native';
 import { adiGetir, yiliGetir } from './ListeScreen';
+import { useKayitlar } from '../context/KayitlarContext';
 
 // Ödül yılındaki yaşı hesapla: ödül yılı - doğum yılı
 function yasHesapla(kayit) {
@@ -13,6 +14,8 @@ function yasHesapla(kayit) {
 
 export default function DetayScreen({ route }) {
   const { kayit } = route.params;
+    const { kayitliMi, kaydiDegistir } = useKayitlar();
+  const kayitli = kayitliMi(kayit.id);
 
   const dogumTarihi = kayit.birth?.date ?? 'Bilinmiyor';
   const ulke = kayit.birth?.place?.country?.en ?? 'Bilinmiyor';
@@ -37,7 +40,13 @@ export default function DetayScreen({ route }) {
 
       <Text style={styles.baslik}>Ödül gerekçesi</Text>
       <Text style={styles.deger}>{gerekce}</Text>
-
+      <View style={styles.dugme}>
+        <Button
+          title={kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+          color={kayitli ? '#c33' : '#2a7'}
+          onPress={() => kaydiDegistir(kayit)}
+        />
+      </View>
       {wikipedia && (
         <View style={styles.dugme}>
           <Button
