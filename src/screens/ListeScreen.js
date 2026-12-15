@@ -1,79 +1,76 @@
 import { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  FlatList,
-  TouchableOpacity,
-  ActivityIndicator,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { RENK, golge } from '../theme';
+import { adiGetir, yiliGetir, ulkeGetir } from '../yardimcilar';
 
-const API_URL =
-  'https://api.nobelprize.org/2.1/laureates?limit=30&nobelPrizeCategory=med';
-
-// Kişinin adı: knownName yoksa orgName
-export function adiGetir(kayit) {
-  return kayit.knownName?.en ?? kayit.orgName?.en ?? 'Bilinmiyor';
-}
-
-// Ödül yılı: nobelPrizes[0].awardYear
-export function yiliGetir(kayit) {
-  return kayit.nobelPrizes?.[0]?.awardYear ?? '-';
-}
+const API_URL = 'https://api.nobelprize.org/2.1/laureates?limit=30&nobelPrizeCategory=med';
 
 export default function ListeScreen({ navigation }) {
   const [liste, setListe] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [arama, setArama] = useState('');
 
-  // Ekran açılınca veriyi API'den bir kez çek
+  // Ekran açılınca veriyi bir kez çek ve ödül yılına göre sırala
   useEffect(() => {
     fetch(API_URL)
       .then((cevap) => cevap.json())
       .then((veri) => {
-        // Ödül yılına göre sırala (eskiden yeniye)
         const sirali = [...veri.laureates].sort(
           (a, b) => Number(yiliGetir(a)) - Number(yiliGetir(b))
         );
         setListe(sirali);
       })
-      .catch((hata) => console.log('Hata:', hata))
+      .catch((hata) => console.log(hata))
       .finally(() => setYukleniyor(false));
   }, []);
 
-  // Arama: büyük/küçük harfe duyarsız
+  // Büyük/küçük harf fark etmeden isme göre ara
   const filtreliListe = liste.filter((kayit) =>
     adiGetir(kayit).toLowerCase().includes(arama.toLowerCase())
   );
 
+  // Veri gelene kadar gri iskelet kartlar göster
   if (yukleniyor) {
     return (
-      <View style={styles.merkez}>
-        <ActivityIndicator size="large" />
-        <Text>Yükleniyor…</Text>
+      <View style={styles.ekran}>
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <View key={n} style={styles.iskelet} />
+        ))}
       </View>
     );
   }
 
   return (
-    <View style={styles.kapsayici}>
-      <TextInput
-        style={styles.arama}
-        placeholder="İsimle ara…"
-        value={arama}
-        onChangeText={setArama}
-      />
+    <View style={styles.ekran}>
+      <View style={styles.aramaKutusu}>
+        <Ionicons name="search" size={18} color={RENK.griYazi} />
+        <TextInput
+          style={styles.aramaInput}
+          placeholder="İsimle ara…"
+          placeholderTextColor={RENK.griYazi}
+          value={arama}
+          onChangeText={setArama}
+        />
+      </View>
+
       <FlatList
         data={filtreliListe}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ paddingBottom: 12 }}
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.satir}
+            style={styles.kart}
             onPress={() => navigation.navigate('Detay', { kayit: item })}
           >
-            <Text style={styles.ad}>{adiGetir(item)}</Text>
-            <Text style={styles.yil}>{yiliGetir(item)}</Text>
+            <View style={styles.yilKutusu}>
+              <Text style={styles.yil}>{yiliGetir(item)}</Text>
+            </View>
+            <View style={styles.yazilar}>
+              <Text style={styles.ad} numberOfLines={1}>{adiGetir(item)}</Text>
+              <Text style={styles.ulke}>{ulkeGetir(item)}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={RENK.griYazi} />
           </TouchableOpacity>
         )}
       />
@@ -82,24 +79,38 @@ export default function ListeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kapsayici: { flex: 1 },
-  merkez: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  arama: {
-    margin: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    backgroundColor: '#fff',
-  },
-  satir: {
+  ekran: { flex: 1, backgroundColor: RENK.arkaPlan },
+  aramaKutusu: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
-    backgroundColor: '#fff',
+    alignItems: 'center',
+    backgroundColor: RENK.kart,
+    margin: 16,
+    marginBottom: 6,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    ...golge,
   },
-  ad: { fontSize: 16, flex: 1 },
-  yil: { fontSize: 16, color: '#888' },
+  aramaInput: { flex: 1, paddingVertical: 10, marginLeft: 8, fontSize: 15, color: RENK.yazi },
+  kart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: RENK.kart,
+    marginHorizontal: 16,
+    marginTop: 10,
+    padding: 12,
+    borderRadius: 14,
+    ...golge,
+  },
+  yilKutusu: { backgroundColor: RENK.altinAcik, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 8 },
+  yil: { color: RENK.altin, fontWeight: 'bold' },
+  yazilar: { flex: 1, marginHorizontal: 12 },
+  ad: { fontSize: 16, fontWeight: '600', color: RENK.yazi },
+  ulke: { fontSize: 13, color: RENK.griYazi, marginTop: 2 },
+  iskelet: {
+    height: 60,
+    backgroundColor: '#E1E7E4',
+    borderRadius: 14,
+    marginHorizontal: 16,
+    marginTop: 10,
+  },
 });
