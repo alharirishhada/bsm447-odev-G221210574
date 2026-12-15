@@ -34,7 +34,7 @@ Nobel Fizyoloji veya Tıp Ödülü alanları listeleyen React Native + Expo uygu
 
 ## Ekran Kaydı
 
-Üç ekranı gösteren ekran kaydı: [Videoyu izle](VIDEO_LINKI)
+Üç ekranı gösteren ekran kaydı: [Videoyu izle](https://drive.google.com/file/d/1gvj8POy2ItAygEqkj5IQgqxBOy-DmBzc/view?usp=sharing)
 
 ## Kullanılan Teknolojiler
 
